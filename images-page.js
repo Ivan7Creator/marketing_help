@@ -269,6 +269,7 @@ function renderMatches(items) {
     .join("");
 }
 
+
 async function askFormatAndDownloadImages(items, selectedFormat) {
   const format = String(selectedFormat || "").trim().toLowerCase();
   if (format !== "png" && format !== "jpg") {

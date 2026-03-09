@@ -409,6 +409,59 @@ input[type="password"] {
   min-height: 70px;
 }
 
+.ads-tool {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.ads-tool--standalone {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ads-tool h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.ads-tool .btn {
+  min-height: 54px;
+  width: 100%;
+}
+
+.ads-results {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  background: #f9fcfa;
+  min-height: 70px;
+  display: grid;
+  gap: 8px;
+}
+
+.ads-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  background: #fff;
+}
+
+.ads-item p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.ads-item p + p {
+  margin-top: 6px;
+}
+
+.ads-item__meta {
+  color: var(--muted);
+}
+
 .image-item {
   display: grid;
   grid-template-columns: 96px 1fr auto;
