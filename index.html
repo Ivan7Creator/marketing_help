@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketing Help Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-shape bg-shape--1"></div>
+    <div class="bg-shape bg-shape--2"></div>
+
+    <header class="hero">
+      <div class="hero__top">
+        <p class="hero__eyebrow">Marketing Help Platform</p>
+        <button
+          id="userMenuBtn"
+          class="user-btn"
+          type="button"
+          aria-label="Личный кабинет"
+          hidden
+        >
+          <span>👤</span>
+        </button>
+      </div>
+      <h1>Платформа для аналитики и ведения контекстной рекламы</h1>
+      <p class="hero__text">
+        Загружайте Excel/CSV или подключайте Google Sheets, чтобы быстро получать
+        маркетинговые метрики и переходить к действиям.
+      </p>
+      <section id="userPanel" class="user-panel" hidden>
+        <div class="table-card__head">
+          <h2>Личный кабинет</h2>
+          <button id="logoutBtn" class="btn btn--danger" type="button">Выйти</button>
+        </div>
+        <p id="cabinetGreeting" class="sub">Войдите, чтобы открыть кабинет.</p>
+        <div class="cabinet-grid">
+          <article>
+            <h3>Email</h3>
+            <p id="cabinetEmail">-</p>
+          </article>
+          <article>
+            <h3>Последний вход</h3>
+            <p id="cabinetLastLogin">-</p>
+          </article>
+          <article>
+            <h3>Загружено источников</h3>
+            <p id="cabinetSourcesCount">0</p>
+          </article>
+        </div>
+        <h3 class="list-title">Последние источники</h3>
+        <ul id="historyList" class="history-list">
+          <li>История пока пуста</li>
+        </ul>
+      </section>
+    </header>
+
+    <main class="layout">
+      <section class="card auth-card" id="authCard">
+        <h2>0. Авторизация</h2>
+        <p class="sub">Создайте аккаунт или войдите в существующий</p>
+        <form id="registerForm" class="input-group">
+          <label for="registerName">Имя</label>
+          <input id="registerName" type="text" placeholder="Иван" required />
+          <label for="registerEmail">Email</label>
+          <input id="registerEmail" type="email" placeholder="you@mail.com" required />
+          <label for="registerPassword">Пароль</label>
+          <input id="registerPassword" type="password" minlength="6" required />
+          <button class="btn btn--secondary" type="submit">Создать аккаунт</button>
+        </form>
+
+        <div class="divider"><span>или</span></div>
+
+        <form id="loginForm" class="input-group">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" placeholder="you@mail.com" required />
+          <label for="loginPassword">Пароль</label>
+          <input id="loginPassword" type="password" required />
+          <button class="btn btn--ghost" type="submit">Войти</button>
+        </form>
+        <p id="authStatus" class="status status--idle">Вы не авторизованы</p>
+      </section>
+
+      <section class="card input-card">
+        <h2>1. Источник данных</h2>
+        <p class="sub">Выберите удобный способ загрузки:</p>
+
+        <div class="input-group">
+          <label for="fileInput">Файл Excel/CSV</label>
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
+        </div>
+
+        <div class="divider"><span>или</span></div>
+
+        <div class="input-group">
+          <label for="sheetUrl">Ссылка на Google Sheets</label>
+          <input
+            id="sheetUrl"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/..."
+          />
+          <button id="loadSheetBtn" class="btn btn--secondary">Загрузить из Google Sheets</button>
+        </div>
+
+        <p id="status" class="status status--idle">Ожидание загрузки данных</p>
+      </section>
+
+      <section class="card metrics-card">
+        <h2>2. Ключевые метрики</h2>
+        <p class="sub">Автоматический расчет по загруженной таблице</p>
+        <div id="metrics" class="metrics-grid">
+          <article class="metric"><h3>Расход</h3><p>-</p></article>
+          <article class="metric"><h3>Клики</h3><p>-</p></article>
+          <article class="metric"><h3>Показы</h3><p>-</p></article>
+          <article class="metric"><h3>CTR</h3><p>-</p></article>
+          <article class="metric"><h3>CPC</h3><p>-</p></article>
+          <article class="metric"><h3>Конверсии</h3><p>-</p></article>
+          <article class="metric"><h3>CPA</h3><p>-</p></article>
+          <article class="metric"><h3>Выручка</h3><p>-</p></article>
+          <article class="metric"><h3>ROAS</h3><p>-</p></article>
+        </div>
+      </section>
+
+      <section class="card modules-card">
+        <h2>3. Модули платформы (каркас)</h2>
+        <div class="modules-grid">
+          <article>
+            <h3>Аудит кампаний</h3>
+            <p>Поиск неэффективных групп, ключей и объявлений.</p>
+          </article>
+          <article>
+            <h3>Прогноз бюджета</h3>
+            <p>Оценка трафика и стоимости на основе исторических данных.</p>
+          </article>
+          <article>
+            <h3>Генератор гипотез</h3>
+            <p>Список точек роста: ставки, сегменты, креативы, минус-слова.</p>
+          </article>
+          <article>
+            <h3>Отчеты клиенту</h3>
+            <p>Понятные отчеты по ROI, лидам и качеству трафика.</p>
+          </article>
+          <a class="module-link" href="images.html">
+            <h3>Поиск изображений</h3>
+            <p>Модуль для поиска и отбора креативов по данным рекламных кампаний.</p>
+          </a>
+        </div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-card__head">
+          <h2>4. Предпросмотр данных</h2>
+          <p id="rowsInfo">0 строк</p>
+        </div>
+        <div id="columnsInfo" class="columns"></div>
+        <div class="table-wrap">
+          <table id="previewTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
