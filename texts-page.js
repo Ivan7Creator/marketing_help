@@ -334,29 +334,44 @@ function renderAdsMatches(items) {
     return;
   }
 
-  adsResults.innerHTML = items
-    .map((item, index) => {
-      const badgeClass = item.isDuplicate ? "image-badge image-badge--dup" : "image-badge image-badge--uniq";
-      const badgeText = item.isDuplicate ? "Дубль" : "Уникально";
+  adsResults.innerHTML = "";
 
-      return `
-        <article class="ads-item">
-          <div class="ads-item__head">
-            <button class="copy-icon-btn" type="button" data-index="${index}" aria-label="Копировать" title="Копировать">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 9h10v10H9z"></path>
-                <path d="M5 5h10v2H7v8H5z"></path>
-              </svg>
-            </button>
-            <div class="${badgeClass}">${badgeText}</div>
-          </div>
-          <p><strong>Заголовок 1:</strong> ${escapeHtml(item.title1 || "—")}</p>
-          <p><strong>Заголовок 2:</strong> ${escapeHtml(item.title2 || "—")}</p>
-          <p><strong>Текст:</strong> ${escapeHtml(item.text || "—")}</p>
-        </article>
-      `
-    })
-    .join("");
+  items.forEach((item, index) => {
+    const article = document.createElement("article");
+    article.className = "ads-item";
+
+    const head = document.createElement("div");
+    head.className = "ads-item__head";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "copy-icon-btn";
+    copyBtn.type = "button";
+    copyBtn.dataset.index = String(index);
+    copyBtn.setAttribute("aria-label", "Копировать");
+    copyBtn.title = "Копировать";
+    copyBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 9h10v10H9z"></path>
+        <path d="M5 5h10v2H7v8H5z"></path>
+      </svg>
+    `;
+
+    const badge = document.createElement("div");
+    badge.className = item.isDuplicate
+      ? "image-badge image-badge--dup"
+      : "image-badge image-badge--uniq";
+    badge.textContent = item.isDuplicate ? "Дубль" : "Уникально";
+
+    head.appendChild(copyBtn);
+    head.appendChild(badge);
+    article.appendChild(head);
+
+    article.appendChild(createAdsParagraph("Заголовок 1", item.title1 || "—"));
+    article.appendChild(createAdsParagraph("Заголовок 2", item.title2 || "—"));
+    article.appendChild(createAdsParagraph("Текст", item.text || "—"));
+
+    adsResults.appendChild(article);
+  });
 }
 
 function updatePromptPreview() {
@@ -416,6 +431,15 @@ function getAdsCountLabel(count) {
   if (mod10 === 1 && mod100 !== 11) return "объявление";
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "объявления";
   return "объявлений";
+}
+
+function createAdsParagraph(label, value) {
+  const paragraph = document.createElement("p");
+  const strong = document.createElement("strong");
+  strong.textContent = `${label}:`;
+  paragraph.appendChild(strong);
+  paragraph.append(` ${value}`);
+  return paragraph;
 }
 
 function flashCopyButton(button, label) {
