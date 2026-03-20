@@ -438,7 +438,7 @@ function createAdsParagraph(label, value) {
   const strong = document.createElement("strong");
   strong.textContent = `${label}:`;
   paragraph.appendChild(strong);
-  paragraph.append(` ${value}`);
+  paragraph.appendChild(document.createTextNode(` ${value}`));
   return paragraph;
 }
 
