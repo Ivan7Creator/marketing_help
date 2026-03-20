@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketing Help - Оценка минусов</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="images-page">
+    <div class="bg-shape bg-shape--1"></div>
+    <div class="bg-shape bg-shape--2"></div>
+
+    <header class="hero">
+      <div class="hero__top">
+        <p class="hero__eyebrow">Marketing Help Platform</p>
+        <a class="btn btn--ghost" href="index.html">Назад</a>
+      </div>
+      <h1>Оценка минусов</h1>
+      <p class="hero__text">
+        Загрузите Excel/Google Sheets с данными РК, найдите минус-фразы рядом с блоком
+        "Минус-фразы на кампанию" и подготовьте запрос для анализа в ChatGPT.
+      </p>
+      <p id="authGate" class="status status--idle"></p>
+    </header>
+
+    <main class="layout">
+      <section class="card input-card">
+        <h2>1. Источник данных</h2>
+        <p class="sub">Выберите удобный способ загрузки:</p>
+
+        <div class="input-group">
+          <label for="fileInput">Файл Excel/CSV</label>
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
+        </div>
+
+        <div class="divider"><span>или</span></div>
+
+        <div class="input-group">
+          <label for="sheetUrl">Ссылка на Google Sheets</label>
+          <input
+            id="sheetUrl"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/..."
+          />
+          <button id="loadSheetBtn" class="btn btn--secondary">Загрузить из Google Sheets</button>
+        </div>
+
+        <p id="status" class="status status--idle">Ожидание загрузки данных</p>
+      </section>
+
+      <section class="card metrics-card">
+        <h2>2. Поиск минус-фраз</h2>
+        <p class="sub">Ищем блок "Минус-фразы на кампанию" и собираем найденные минус-фразы</p>
+
+        <div class="img-tool-actions minus-tool-actions">
+          <button id="findMinusBtn" class="btn btn--secondary" type="button">Найти минусы</button>
+          <button id="analyzeBtn" class="btn btn--ghost" type="button" disabled>Анализировать в ChatGPT</button>
+        </div>
+
+        <p id="minusStatus" class="status status--idle">Сначала загрузите данные РК</p>
+        <p id="chatgptStatus" class="status status--idle">Можно копировать текст и открывать ChatGPT</p>
+
+        <div class="input-group minus-tool-section">
+          <label for="siteUrl">Ссылка на сайт</label>
+          <input id="siteUrl" type="url" placeholder="https://example.com" />
+        </div>
+
+        <div class="input-group">
+          <label for="extraInstructions">Дополнительные инструкции для анализа</label>
+          <textarea
+            id="extraInstructions"
+            class="form-textarea"
+            placeholder="Каждая новая команда с новой строки"
+          ></textarea>
+        </div>
+
+        <div class="prompt-preview">
+          <div class="table-card__head">
+            <h3>Запрос для ChatGPT</h3>
+            <div class="table-card__head-actions">
+              <p id="promptInfo">Готово минус-фраз для анализа: 0</p>
+              <button id="copyPromptBtn" class="copy-icon-btn" type="button" aria-label="Копировать запрос" title="Копировать запрос">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 9h10v10H9z"></path>
+                  <path d="M5 5h10v2H7v8H5z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="promptPreview" class="prompt-preview__body">Сначала найдите минус-фразы.</div>
+        </div>
+
+        <div class="minus-output-block">
+          <div class="table-card__head">
+            <h3>Минус-фразы</h3>
+            <div class="table-card__head-actions">
+              <p id="minusCountInfo">0 строк</p>
+              <button id="copyMinusListBtn" class="copy-icon-btn" type="button" aria-label="Копировать минус-фразы" title="Копировать минус-фразы">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 9h10v10H9z"></path>
+                  <path d="M5 5h10v2H7v8H5z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="minusOutput" class="prompt-preview__body minus-output__body">Найденные минус-фразы появятся здесь.</div>
+        </div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-card__head">
+          <h2>3. Предпросмотр данных</h2>
+          <p id="rowsInfo">0 строк</p>
+        </div>
+        <div id="columnsInfo" class="columns"></div>
+        <div class="table-wrap">
+          <table id="previewTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="minus-phrases-page.js"></script>
+  </body>
+</html>

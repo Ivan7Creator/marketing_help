@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=4" />
   </head>
   <body class="images-page">
     <div class="bg-shape bg-shape--1"></div>
@@ -22,10 +22,6 @@
         <a class="btn btn--ghost" href="index.html">Назад</a>
       </div>
       <h1>Поиск и Анализ текстов</h1>
-      <p class="hero__text">
-        Загрузите Excel/Google Sheets с данными РК и найдите тексты рекламных объявлений
-        по столбцам "заголовок_1", "заголовок_2" и "текст".
-      </p>
       <p id="authGate" class="status status--idle"></p>
     </header>
 
@@ -59,14 +55,48 @@
         <p class="sub">Поиск по столбцам "заголовок_1", "заголовок_2", "текст"</p>
 
         <div class="ads-tool ads-tool--standalone">
-          <button id="searchAdsBtn" class="btn btn--secondary" type="button">
-            Найти тексты объявлений
-          </button>
+          <div class="img-tool-actions minus-tool-actions">
+            <button id="searchAdsBtn" class="btn btn--secondary" type="button">Найти тексты объявлений</button>
+            <button id="analyzeBtn" class="btn btn--ghost" type="button" disabled>Анализировать в ChatGPT</button>
+          </div>
 
           <p id="adsStatus" class="status status--idle">Сначала загрузите данные РК</p>
+          <p id="chatgptStatus" class="status status--idle">Можно копировать текст и открывать ChatGPT</p>
 
-          <div id="adsResults" class="ads-results">
-            <p class="sub">Результаты появятся после поиска.</p>
+          <div class="input-group minus-tool-section">
+            <label for="siteUrl">Введите ссылку на сайт</label>
+            <input id="siteUrl" type="url" placeholder="https://example.com" />
+          </div>
+
+          <div class="input-group">
+            <label for="extraInstructions">Дополнительные инструкции для анализа</label>
+            <textarea id="extraInstructions" class="form-textarea" placeholder="Каждая новая команда с новой строки"></textarea>
+          </div>
+
+          <div class="prompt-preview">
+            <div class="table-card__head">
+              <h3>Запрос для ChatGPT</h3>
+              <div class="table-card__head-actions">
+                <p id="promptInfo">Готово объявлений для анализа: 0</p>
+                <button id="copyPromptBtn" class="copy-icon-btn" type="button" aria-label="Копировать запрос" title="Копировать запрос">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M9 9h10v10H9z"></path>
+                    <path d="M5 5h10v2H7v8H5z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <pre id="promptPreview" class="prompt-preview__body">Сначала найдите тексты объявлений.</pre>
+          </div>
+
+          <div class="minus-output-block">
+            <div class="table-card__head">
+              <h3>Найденные тексты</h3>
+              <p id="adsResultsInfo">0 объявлений</p>
+            </div>
+            <div id="adsResults" class="ads-results">
+              <p class="sub">Результаты появятся после поиска.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -87,6 +117,6 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="texts-page.js"></script>
+    <script src="texts-page.js?v=4"></script>
   </body>
 </html>

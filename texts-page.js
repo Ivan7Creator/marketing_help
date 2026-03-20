@@ -9,8 +9,16 @@ const tableBody = document.querySelector("#previewTable tbody");
 const authGateNode = document.getElementById("authGate");
 
 const searchAdsBtn = document.getElementById("searchAdsBtn");
+const analyzeBtn = document.getElementById("analyzeBtn");
 const adsStatusNode = document.getElementById("adsStatus");
+const chatgptStatusNode = document.getElementById("chatgptStatus");
 const adsResults = document.getElementById("adsResults");
+const siteUrlInput = document.getElementById("siteUrl");
+const extraInstructionsInput = document.getElementById("extraInstructions");
+const promptPreview = document.getElementById("promptPreview");
+const promptInfo = document.getElementById("promptInfo");
+const adsResultsInfo = document.getElementById("adsResultsInfo");
+const copyPromptBtn = document.getElementById("copyPromptBtn");
 
 const ACTIVE_USER_KEY = "mh_active_user_email";
 const EXCEL_DATA_START_ROW_INDEX = 4;
@@ -27,8 +35,46 @@ const ADS_HEADER_SET = new Set(
 let currentRows = [];
 let currentHeaders = [];
 let currentAdsMatches = [];
+let currentAdsStats = { total: 0, unique: 0, duplicates: 0 };
 
 initAuthGate();
+
+copyPromptBtn.addEventListener("click", async () => {
+  const text = promptPreview.textContent.trim();
+  if (!text || text === "Сначала найдите тексты объявлений.") {
+    setChatgptStatus("Сначала найдите тексты объявлений", "error");
+    return;
+  }
+
+  try {
+    await copyText(text);
+    flashCopyButton(copyPromptBtn, "Копировать запрос");
+  } catch {
+    setChatgptStatus("Не удалось скопировать запрос", "error");
+  }
+});
+
+adsResults.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-icon-btn");
+  if (!button) return;
+
+  const index = Number(button.dataset.index);
+  const item = currentAdsMatches[index];
+  if (!item) return;
+
+  const text = [
+    `Заголовок 1: ${item.title1 || "—"}`,
+    `Заголовок 2: ${item.title2 || "—"}`,
+    `Текст: ${item.text || "—"}`,
+  ].join("\n");
+
+  try {
+    await copyText(text);
+    flashCopyButton(button, "Копировать");
+  } catch {
+    setAdsStatus("Не удалось скопировать текст объявления", "error");
+  }
+});
 
 fileInput.addEventListener("change", async (event) => {
   const file = event.target.files?.[0];
@@ -77,7 +123,10 @@ searchAdsBtn.addEventListener("click", () => {
 
   const result = extractAdsMatches(currentRows, currentHeaders);
   currentAdsMatches = result.items;
+  currentAdsStats = result.stats;
   renderAdsMatches(currentAdsMatches);
+  updatePromptPreview();
+  analyzeBtn.disabled = !currentAdsMatches.length;
 
   if (!result.foundColumns.length) {
     setAdsStatus('Не найдены столбцы "заголовок_1", "заголовок_2" и "текст"', "error");
@@ -92,8 +141,36 @@ searchAdsBtn.addEventListener("click", () => {
   const missedColumns = ADS_COLUMN_KEYS.filter((name) => !result.foundColumns.includes(name));
   const missingSuffix = missedColumns.length ? ` · Нет столбцов: ${missedColumns.join(", ")}` : "";
 
-  setAdsStatus(`Найдено объявлений: ${currentAdsMatches.length}${missingSuffix}`, "ok");
+  setAdsStatus(
+    `Найдено всего: ${currentAdsStats.total} · Уникальных: ${currentAdsStats.unique} · Дублей: ${currentAdsStats.duplicates}${missingSuffix}`,
+    "ok"
+  );
 });
+
+analyzeBtn.addEventListener("click", async () => {
+  if (!requireAuth()) return;
+  if (!currentAdsMatches.length) {
+    setChatgptStatus("Сначала найдите тексты объявлений", "error");
+    return;
+  }
+
+  const text = promptPreview.textContent.trim();
+  if (!text) {
+    setChatgptStatus("Не удалось собрать текст запроса", "error");
+    return;
+  }
+
+  try {
+    await copyText(text);
+    window.open("https://chat.openai.com", "_blank", "noopener,noreferrer");
+    setChatgptStatus("Текст скопирован. Вставьте его в ChatGPT для анализа.", "ok");
+  } catch {
+    setChatgptStatus("Не удалось скопировать текст в буфер обмена", "error");
+  }
+});
+
+siteUrlInput.addEventListener("input", updatePromptPreview);
+extraInstructionsInput.addEventListener("input", updatePromptPreview);
 
 function initAuthGate() {
   const isAuth = Boolean(localStorage.getItem(ACTIVE_USER_KEY));
@@ -120,6 +197,9 @@ function lockControls(isLocked) {
   sheetUrlInput.disabled = isLocked;
   loadSheetBtn.disabled = isLocked;
   searchAdsBtn.disabled = isLocked;
+  analyzeBtn.disabled = isLocked;
+  siteUrlInput.disabled = isLocked;
+  extraInstructionsInput.disabled = isLocked;
 }
 
 function setStatus(text, state) {
@@ -130,6 +210,11 @@ function setStatus(text, state) {
 function setAdsStatus(text, state) {
   adsStatusNode.textContent = text;
   adsStatusNode.className = `status status--${state}`;
+}
+
+function setChatgptStatus(text, state) {
+  chatgptStatusNode.textContent = text;
+  chatgptStatusNode.className = `status status--${state}`;
 }
 
 function hydrateFromRows(rows, sourceName) {
@@ -147,13 +232,18 @@ function hydrateFromRows(rows, sourceName) {
   currentRows = rows;
   currentHeaders = headers;
   currentAdsMatches = [];
+  currentAdsStats = { total: 0, unique: 0, duplicates: 0 };
 
   drawColumns(headers);
   drawTable(rows, headers);
   rowsInfo.textContent = `${rows.length} строк`;
   setStatus(`Данные загружены (${sourceName})`, "ok");
   setAdsStatus("Можно запускать поиск текстов объявлений", "idle");
+  setChatgptStatus("Можно копировать текст и открывать ChatGPT", "idle");
+  adsResultsInfo.textContent = "0 объявлений";
   adsResults.innerHTML = '<p class="sub">Нажмите "Найти тексты объявлений".</p>';
+  updatePromptPreview();
+  analyzeBtn.disabled = true;
 }
 
 function drawColumns(headers) {
@@ -195,46 +285,120 @@ function extractAdsMatches(rows, headers) {
     .map(([key]) => key);
 
   if (!foundColumns.length) {
-    return { items: [], foundColumns: [] };
+    return {
+      items: [],
+      foundColumns: [],
+      stats: { total: 0, unique: 0, duplicates: 0 },
+    };
   }
 
   const items = [];
-  rows.forEach((row, index) => {
+  const seenCounts = new Map();
+  rows.forEach((row) => {
     const title1 = String(row[columnMap["заголовок_1"]] ?? "").trim();
     const title2 = String(row[columnMap["заголовок_2"]] ?? "").trim();
     const text = String(row[columnMap["текст"]] ?? "").trim();
 
     if (!title1 && !title2 && !text) return;
 
+    const normalizedKey = [title1, title2, text]
+      .map((value) => value.trim().toLowerCase())
+      .join("||");
+    const nextCount = (seenCounts.get(normalizedKey) || 0) + 1;
+    seenCounts.set(normalizedKey, nextCount);
+
     items.push({
-      rowNumber: index + 1,
       title1,
       title2,
       text,
+      isDuplicate: nextCount > 1,
     });
   });
 
-  return { items, foundColumns };
+  const total = items.length;
+  const unique = seenCounts.size;
+  const duplicates = total - unique;
+
+  return {
+    items,
+    foundColumns,
+    stats: { total, unique, duplicates },
+  };
 }
 
 function renderAdsMatches(items) {
+  adsResultsInfo.textContent = `${items.length} ${getAdsCountLabel(items.length)}`;
+
   if (!items.length) {
     adsResults.innerHTML = '<p class="sub">Ничего не найдено.</p>';
     return;
   }
 
   adsResults.innerHTML = items
-    .map(
-      (item) => `
+    .map((item, index) => {
+      const badgeClass = item.isDuplicate ? "image-badge image-badge--dup" : "image-badge image-badge--uniq";
+      const badgeText = item.isDuplicate ? "Дубль" : "Уникально";
+
+      return `
         <article class="ads-item">
-          <p class="ads-item__meta">Строка: ${item.rowNumber}</p>
+          <div class="ads-item__head">
+            <button class="copy-icon-btn" type="button" data-index="${index}" aria-label="Копировать" title="Копировать">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 9h10v10H9z"></path>
+                <path d="M5 5h10v2H7v8H5z"></path>
+              </svg>
+            </button>
+            <div class="${badgeClass}">${badgeText}</div>
+          </div>
           <p><strong>Заголовок 1:</strong> ${escapeHtml(item.title1 || "—")}</p>
           <p><strong>Заголовок 2:</strong> ${escapeHtml(item.title2 || "—")}</p>
           <p><strong>Текст:</strong> ${escapeHtml(item.text || "—")}</p>
         </article>
       `
-    )
+    })
     .join("");
+}
+
+function updatePromptPreview() {
+  const siteUrl = siteUrlInput.value.trim();
+  const extraInstructions = extraInstructionsInput.value.trim();
+  const uniqueAds = currentAdsMatches.filter((item) => !item.isDuplicate);
+  const count = uniqueAds.length;
+
+  promptInfo.textContent = `Готово объявлений для анализа: ${count}`;
+
+  if (!count) {
+    promptPreview.textContent = "Сначала найдите тексты объявлений.";
+    return;
+  }
+
+  const blocks = [
+    `<div>Проанализируй рекламные объявления.</div>`,
+    `<div>${
+      siteUrl
+        ? `Для каждого объявления на основе ссылки на сайт ${escapeHtml(siteUrl)}:`
+        : "Для каждого объявления:"
+    }</div>`,
+    `<div>* оцени силу по шкале 1-10<br />* найди слабые места<br />* предложи улучшенную версию</div>`,
+  ];
+
+  if (extraInstructions) {
+    blocks.push(
+      `<div>Дополнительные инструкции:<br />${escapeHtml(extraInstructions).replace(/\n/g, "<br />")}</div>`
+    );
+  }
+
+  blocks.push("<div>Объявления:</div>");
+  blocks.push(
+    uniqueAds
+      .map(
+        (item, index) =>
+          `<div><strong class="prompt-preview__variant">Вариант ${index + 1}</strong><br />Заголовок 1: ${escapeHtml(item.title1 || "—")}<br />Заголовок 2: ${escapeHtml(item.title2 || "—")}<br />Текст: ${escapeHtml(item.text || "—")}</div>`
+      )
+      .join("<br />")
+  );
+
+  promptPreview.innerHTML = blocks.join("<br />");
 }
 
 function resolveColumns(headers) {
@@ -243,6 +407,27 @@ function resolveColumns(headers) {
     acc[columnName] = findHeaderByAliases(headers, aliases);
     return acc;
   }, {});
+}
+
+function getAdsCountLabel(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+
+  if (mod10 === 1 && mod100 !== 11) return "объявление";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "объявления";
+  return "объявлений";
+}
+
+function flashCopyButton(button, label) {
+  button.classList.add("copy-icon-btn--done");
+  button.setAttribute("aria-label", "Скопировано");
+  button.title = "Скопировано";
+  clearTimeout(button._copyTimer);
+  button._copyTimer = setTimeout(() => {
+    button.classList.remove("copy-icon-btn--done");
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }, 1200);
 }
 
 function readFileRows(file) {
@@ -342,7 +527,7 @@ function findHeaderRowIndex(rows) {
 }
 
 function parseCsv(text) {
-  const lines = text
+  const lines = String(text || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
@@ -420,9 +605,28 @@ function findHeaderByAliases(headers, aliases) {
   }, {});
 
   for (const alias of aliases) {
-    const resolved = normalizedToOriginal[normalizeHeader(alias)];
-    if (resolved) return resolved;
+    const normalizedAlias = normalizeHeader(alias);
+    if (normalizedToOriginal[normalizedAlias]) {
+      return normalizedToOriginal[normalizedAlias];
+    }
   }
 
   return null;
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "absolute";
+  textarea.style.left = "-9999px";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
 }

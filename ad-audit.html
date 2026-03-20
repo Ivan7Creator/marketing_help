@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketing Help - Аудит на уровне объявлений</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="images-page">
+    <div class="bg-shape bg-shape--1"></div>
+    <div class="bg-shape bg-shape--2"></div>
+
+    <header class="hero">
+      <div class="hero__top">
+        <p class="hero__eyebrow">Marketing Help Platform</p>
+        <a class="btn btn--ghost" href="index.html">Назад</a>
+      </div>
+      <h1>Аудит на уровне объявлений</h1>
+      <p id="authGate" class="status status--idle"></p>
+    </header>
+
+    <main class="layout">
+      <section class="card input-card">
+        <h2>1. Источник данных</h2>
+        <p class="sub">Загрузите Excel/CSV или подключите Google Sheets.</p>
+
+        <div class="input-group">
+          <label for="fileInput">Файл Excel/CSV</label>
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
+        </div>
+
+        <div class="divider"><span>или</span></div>
+
+        <div class="input-group">
+          <label for="sheetUrl">Ссылка на Google Sheets</label>
+          <input
+            id="sheetUrl"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/..."
+          />
+          <button id="loadSheetBtn" class="btn btn--secondary">Загрузить из Google Sheets</button>
+        </div>
+
+        <p id="status" class="status status--idle">Ожидание загрузки данных</p>
+      </section>
+
+      <section class="card metrics-card">
+        <h2>2. Что найдено в файле</h2>
+        <p class="sub">После загрузки модуль автоматически покажет найденные сущности и поля для аудита объявлений.</p>
+
+        <p id="auditStatus" class="status status--idle">Сначала загрузите данные РК</p>
+
+        <div class="minus-output-block">
+          <div class="table-card__head">
+            <h3>Найденные поля</h3>
+            <p id="fieldsInfo">0 полей</p>
+          </div>
+          <div id="foundFields" class="columns"></div>
+        </div>
+
+        <div class="minus-output-block">
+          <div class="table-card__head">
+            <h3>Найденные объявления</h3>
+            <div class="table-card__head-actions">
+              <p id="auditInfo">0 объявлений</p>
+              <button id="editAuditBtn" class="btn btn--ghost" type="button" disabled>Режим редактирования</button>
+              <button id="exportAuditBtn" class="btn btn--secondary" type="button" disabled>Скачать отредактированное</button>
+            </div>
+          </div>
+          <div id="auditResults" class="ads-results">
+            <p class="sub">Результаты появятся после загрузки файла.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-card__head">
+          <h2>3. Предпросмотр данных</h2>
+          <p id="rowsInfo">0 строк</p>
+        </div>
+        <div id="columnsInfo" class="columns"></div>
+        <div class="table-wrap">
+          <table id="previewTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="ad-audit-page.js"></script>
+  </body>
+</html>
